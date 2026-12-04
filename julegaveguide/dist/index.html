@@ -95,6 +95,43 @@
     test.append(note, button, status);
     document.querySelector('main').prepend(test);
 
+    const googleNote = document.createElement('p');
+    googleNote.textContent = 'Google Analytics-test. Hvis du accepterer statistik, indlæser siden Google Tag Manager til måling af dette testbesøg.';
+    const googleButton = document.createElement('button');
+    googleButton.type = 'button';
+    googleButton.className = 'primary';
+    googleButton.textContent = 'Acceptér statistik og start Google-test';
+    const googleStatus = document.createElement('p');
+    googleStatus.setAttribute('role', 'status');
+    test.append(googleNote, googleButton, googleStatus);
+
+    googleButton.addEventListener('click', () => {
+      googleButton.disabled = true;
+      googleStatus.textContent = 'Indlæser Google Tag Manager …';
+      window.dataLayer = window.dataLayer || [];
+      function gtag() {
+        window.dataLayer.push(arguments);
+      }
+      gtag('consent', 'default', {
+        analytics_storage: 'denied',
+        ad_storage: 'denied',
+        ad_user_data: 'denied',
+        ad_personalization: 'denied'
+      });
+      gtag('consent', 'update', { analytics_storage: 'granted' });
+      window.dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' });
+      window.dataLayer.push({ event: 'lp_analytics_test' });
+
+      const script = document.createElement('script');
+      script.async = true;
+      script.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-TRSSW5TN';
+      script.onload = () => { googleStatus.textContent = 'GTM er indlæst. Tjek Google-tagget i Tag Assistant.'; };
+      script.onerror = () => {
+        googleStatus.textContent = 'GTM kunne ikke indlæses. Kontrollér, at containeren er udgivet, og at browseren tillader scriptet.';
+      };
+      document.head.append(script);
+    }, { once: true });
+
     button.addEventListener('click', () => {
       button.disabled = true;
       status.textContent = 'Indlæser Meta Pixel …';
