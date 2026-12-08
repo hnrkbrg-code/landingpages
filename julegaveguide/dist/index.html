@@ -60,8 +60,10 @@
     }
 
     function updatePolicyLinks() {
-      for (const link of document.querySelectorAll('#cc-main a[href="/pages/cookiepolitik"]')) {
-        link.href = policyUrl;
+      for (const link of document.querySelectorAll('#cc-main a[href^="/pages/"]')) {
+        link.href = /cookiepolitik/i.test(link.textContent)
+          ? policyUrl
+          : new URL(link.getAttribute('href'), 'https://' + shopDomain).href;
       }
     }
 
